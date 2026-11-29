@@ -1,7 +1,8 @@
 name: paseo-review-dispatch
 
-# The review logic lives in kzzalews/ci-workflows-pub. This repo only provides
-# the pull request trigger, per-PR concurrency and token permissions.
+# The review logic lives in kzzalews/ci-workflows-pub. This repo keeps the
+# pull request trigger, per-PR concurrency, security guards and token scope;
+# the debounce and label lease protocol live in the shared workflow.
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review]
@@ -12,7 +13,13 @@ concurrency:
 
 jobs:
   request-review:
+    if: >-
+      github.repository_owner == 'kzzalews' &&
+      github.event.repository.fork == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
     permissions:
       issues: write
       pull-requests: write
-    uses: kzzalews/ci-workflows-pub/.github/workflows/paseo-review-dispatch.yml@v1
+    uses: kzzalews/ci-workflows-pub/.github/workflows/paseo-review-dispatch.yml@f3715c8337271d1e16a7ccc6b1047b657a9be1b7 # v1
